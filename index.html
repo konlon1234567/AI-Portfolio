@@ -1,0 +1,715 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>曾啟榮｜個人 AI 學習歷程網站（高科大土木系）</title>
+  <!-- 載入 Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- 載入 Google Fonts (Noto Sans TC & Inter) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet" />
+  <!-- 載入 Font Awesome 圖示庫 -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Inter"', '"Noto Sans TC"', 'sans-serif'],
+          },
+          colors: {
+            slateDark: '#1E293B',
+            engBlue: '#0284C7',
+            engBlueDark: '#0369A1',
+            bgLight: '#F8FAFC',
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    /* 平滑捲動與基礎樣式 */
+    html {
+      scroll-behavior: smooth;
+    }
+    body {
+      background-color: #F8FAFC;
+      color: #1E293B;
+    }
+    /* 九宮格卡片懸浮發光與微幅上浮效果 */
+    .grid-card {
+      transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+    }
+    .grid-card:hover {
+      transform: translateY(-6px);
+      box-shadow: 0 20px 25px -5px rgba(2, 132, 199, 0.14), 0 8px 10px -6px rgba(2, 132, 199, 0.08);
+      border-color: #0284C7;
+    }
+    /* Modal 進場動畫 */
+    @keyframes modalFadeIn {
+      from {
+        opacity: 0;
+        transform: scale(0.96) translateY(12px);
+      }
+      to {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+      }
+    }
+    .modal-animate {
+      animation: modalFadeIn 0.25s ease-out forwards;
+    }
+    /* 工程感背景網格紋理 */
+    .blueprint-bg {
+      background-image:
+        linear-gradient(to right, rgba(255, 255, 255, 0.05) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.05) 1px, transparent 1px);
+      background-size: 28px 28px;
+    }
+  </style>
+</head>
+<body class="font-sans antialiased min-h-screen flex flex-col selection:bg-sky-200 selection:text-slate-900">
+
+  <!-- ==================== 頁首 Header ==================== -->
+  <header class="bg-slateDark text-white relative overflow-hidden shadow-xl">
+    <!-- 工程藍圖網格背景裝飾 -->
+    <div class="absolute inset-0 blueprint-bg pointer-events-none"></div>
+    <div class="absolute -top-24 -right-24 w-96 h-96 bg-engBlue opacity-20 rounded-full blur-3xl pointer-events-none"></div>
+
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 md:py-16 relative z-10">
+      <div class="flex flex-col md:flex-row items-center md:items-start gap-8">
+        <!-- 個人頭像佔位區塊（可替換為真實照片） -->
+        <div class="shrink-0">
+          <div class="w-28 h-28 sm:w-32 sm:h-32 rounded-2xl bg-gradient-to-br from-sky-500 to-blue-700 p-1 shadow-lg ring-4 ring-white/10">
+            <img
+              src="https://placehold.co/256x256/0F172A/38BDF8?text=CJ+TSENG"
+              alt="曾啟榮 個人頭像"
+              onerror="this.src='https://placehold.co/256x256/1E293B/FFFFFF?text=Avatar'"
+              class="w-full h-full object-cover rounded-xl bg-slate-900"
+            />
+          </div>
+        </div>
+
+        <!-- 個人簡介資訊 -->
+        <div class="flex-1 text-center md:text-left">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-sky-500/20 border border-sky-400/30 text-sky-300 text-xs sm:text-sm font-medium mb-3">
+            <i class="fa-solid fa-layer-group"></i>
+            <span>單元 10 期末總整合｜3×3 九宮格公開展示版</span>
+          </div>
+
+          <h1 class="text-3xl sm:text-4xl lg:text-5xl font-black tracking-tight text-white">
+            曾啟榮
+            <span class="block sm:inline-block sm:ml-3 mt-1 sm:mt-0 text-lg sm:text-xl font-medium text-sky-300">
+              AI 學習歷程數位名片
+            </span>
+          </h1>
+
+          <p class="mt-2 text-sm sm:text-base font-medium text-slate-300 flex flex-wrap items-center justify-center md:justify-start gap-x-3 gap-y-1">
+            <span><i class="fa-solid fa-graduation-cap text-sky-400 mr-1.5"></i>國立高雄科技大學 土木工程系（進修部二技）</span>
+            <span class="hidden sm:inline text-slate-500">｜</span>
+            <span><i class="fa-solid fa-helmet-safety text-sky-400 mr-1.5"></i>榮工實業 品管工程師</span>
+          </p>
+
+          <p class="mt-4 max-w-2xl text-slate-300 text-sm sm:text-base leading-relaxed mx-auto md:mx-0">
+            結合日間營建混凝土品管實務與夜間土木進修，運用生成式 AI 與自動化工具解決工地痛點，打造兼具紀律、專業與數位轉型能力的學習歷程數位名片。
+          </p>
+
+          <!-- 快捷按鈕區 -->
+          <div class="mt-6 flex flex-wrap items-center justify-center md:justify-start gap-3">
+            <button
+              onclick="openModal(4)"
+              class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-engBlue hover:bg-sky-500 text-white font-semibold text-sm shadow-lg shadow-sky-900/30 transition active:scale-95 cursor-pointer"
+            >
+              <i class="fa-solid fa-circle-play text-base"></i>
+              <span>觀看自我介紹影片（單元 4）</span>
+            </button>
+            <a
+              href="#portfolio-grid"
+              class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white border border-white/15 font-medium text-sm transition active:scale-95"
+            >
+              <i class="fa-solid fa-grip"></i>
+              <span>瀏覽九宮格成果</span>
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== 提醒條 ==================== -->
+  <div class="bg-white border-b border-slate-200">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm text-slate-600">
+      <div class="flex items-center gap-2">
+        <span class="inline-flex items-center justify-center w-5 h-5 rounded-full bg-emerald-100 text-emerald-700 text-xs">
+          <i class="fa-solid fa-check"></i>
+        </span>
+        <span>本網站所有單元成果皆採<strong>公開免登入網頁格式</strong>呈現，點擊任一卡片即可直接檢視圖文與互動連結。</span>
+      </div>
+      <div class="flex items-center gap-2 text-amber-700 bg-amber-50 px-2.5 py-1 rounded-lg border border-amber-200">
+        <i class="fa-solid fa-shield-halved"></i>
+        <span>已完成個人敏感資訊去識別化</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 主內容區：3x3 九宮格 ==================== -->
+  <main id="portfolio-grid" class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-12">
+    <div class="flex flex-col sm:flex-row sm:items-end justify-between mb-8 gap-3">
+      <div>
+        <h2 class="text-2xl sm:text-3xl font-bold text-slateDark flex items-center gap-2.5">
+          <span class="w-2 h-8 bg-engBlue rounded-full inline-block"></span>
+          學期 AI 實作成果九宮格
+        </h2>
+        <p class="text-slate-500 text-sm sm:text-base mt-1 ml-4">
+          涵蓋單元 1 至單元 9 完整作業轉換展示（桌面 3 欄 / 平板 2 欄 / 手機 1 欄）
+        </p>
+      </div>
+      <span class="text-xs font-medium text-slate-500 bg-slate-200/70 px-3 py-1.5 rounded-full self-start sm:self-auto">
+        共 9 個展示單元｜點擊卡片開啟燈箱預覽
+      </span>
+    </div>
+
+    <!-- 九宮格容器（由 JS 動態渲染，確保結構乾淨好維護） -->
+    <div id="grid-container" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+  </main>
+
+  <!-- ==================== Modal 燈箱視窗 ==================== -->
+  <div
+    id="unit-modal"
+    class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/70 backdrop-blur-sm p-4 sm:p-6 overflow-y-auto"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="modal-title"
+    onclick="handleBackdropClick(event)"
+  >
+    <div class="modal-animate bg-white w-full max-w-3xl rounded-2xl shadow-2xl border border-slate-200 overflow-hidden my-auto max-h-[90vh] flex flex-col">
+      <!-- Modal 頂部標題列 -->
+      <div class="bg-slateDark text-white px-6 py-4 flex items-center justify-between gap-4 shrink-0">
+        <div class="flex items-center gap-3 min-w-0">
+          <span id="modal-badge" class="px-2.5 py-1 rounded-lg bg-engBlue text-white text-xs font-bold shrink-0">
+            單元 1
+          </span>
+          <div class="min-w-0">
+            <h3 id="modal-title" class="text-lg sm:text-xl font-bold truncate">單元名稱</h3>
+            <p id="modal-subtitle" class="text-xs text-sky-300 truncate">作業副標題</p>
+          </div>
+        </div>
+        <button
+          onclick="closeModal()"
+          aria-label="關閉視窗"
+          class="w-9 h-9 rounded-xl bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition shrink-0 cursor-pointer"
+        >
+          <i class="fa-solid fa-xmark text-lg"></i>
+        </button>
+      </div>
+
+      <!-- Modal 內容區（可捲動） -->
+      <div id="modal-body" class="p-6 overflow-y-auto space-y-5 text-slate-700 leading-relaxed">
+        <!-- 內容由 JavaScript 動態填入 -->
+      </div>
+
+      <!-- Modal 底部按鈕列 -->
+      <div id="modal-footer" class="bg-slate-50 border-t border-slate-200 px-6 py-4 flex flex-wrap items-center justify-between gap-3 shrink-0">
+        <div class="text-xs text-slate-500 flex items-center gap-1.5">
+          <i class="fa-solid fa-globe text-engBlue"></i>
+          <span>免登入公開檢視模式</span>
+        </div>
+        <div id="modal-actions" class="flex flex-wrap items-center gap-2.5">
+          <!-- 按鈕由 JavaScript 動態填入 -->
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 頁尾 Footer ==================== -->
+  <footer class="bg-slateDark text-slate-300 border-t border-slate-800 mt-12">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      <div class="flex flex-col md:flex-row items-center justify-between gap-4">
+        <div class="text-center md:text-left">
+          <p class="text-sm font-semibold text-white">
+            © 2026 曾啟榮｜國立高雄科技大學 土木工程系 個人 AI 學習歷程網站
+          </p>
+          <p class="text-xs text-slate-400 mt-1">
+            碩專班書審數位名片 × 單元 10 期末總整合作品集
+          </p>
+        </div>
+
+        <!-- 評分標準與資安提醒小標籤 -->
+        <div class="flex flex-wrap items-center justify-center gap-2 text-xs">
+          <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-800 border border-slate-700 text-sky-300">
+            <i class="fa-solid fa-user-shield"></i>
+            個資去識別化聲明：已遮蔽身分證字號、手機與詳細住址
+          </span>
+          <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-800 border border-slate-700 text-emerald-300">
+            <i class="fa-solid fa-user-secret"></i>
+            無痕視窗測試提示：請使用 Incognito 確認 9 格免登入全通
+          </span>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ==================== JavaScript 資料與互動邏輯 ==================== -->
+  <script>
+    // 單元 1～9 完整資料陣列（未來替換真實圖片路徑或網址只需修改此處！）
+    const portfolioUnits = [
+      {
+        id: 1,
+        unitLabel: '單元 1',
+        title: '《AI 基礎知識》',
+        subtitle: '必修證書',
+        icon: 'fa-certificate',
+        accent: 'from-sky-500 to-blue-600',
+        summary: '完成生成式 AI 基礎知識必修課程與認證測驗，建立正確的提示詞工程觀念、AI 倫理與資安風險意識。',
+        modalHtml: `
+          <div class="space-y-4">
+            <div class="bg-sky-50 border border-sky-200 rounded-xl p-4 text-sm text-sky-900">
+              <strong class="block mb-1"><i class="fa-solid fa-circle-info mr-1.5"></i>學習成果說明</strong>
+              已完成本學期 AI 基礎知識必修認證，並將證書轉存為高解析度圖片直接內嵌展示於此頁面，符合免登入直接檢視規定。
+            </div>
+            <div>
+              <h4 class="text-sm font-bold text-slateDark mb-2 flex items-center gap-2">
+                <i class="fa-regular fa-image text-engBlue"></i>證書圖片展示區
+              </h4>
+              <div class="rounded-xl overflow-hidden border border-slate-200 bg-slate-100 shadow-sm">
+                <img
+                  src="images/unit1-cert.jpg"
+                  alt="單元 1 AI 基礎知識必修證書"
+                  onerror="this.src='https://placehold.co/800x520/E2E8F0/1E293B?text=Unit+1:+AI+Certificate+(images/unit1-cert.jpg)'"
+                  class="w-full h-auto object-contain max-h-[380px] mx-auto"
+                />
+              </div>
+              <p class="text-xs text-slate-500 mt-2">
+                <i class="fa-solid fa-code mr-1"></i>替換說明：請將真實證書圖檔命名並放置於網站資料夾下的 <code class="bg-slate-100 px-1.5 py-0.5 rounded text-engBlue font-mono">images/unit1-cert.jpg</code>。
+              </p>
+            </div>
+          </div>
+        `,
+        actionBtn: null,
+      },
+      {
+        id: 2,
+        unitLabel: '單元 2',
+        title: '網頁版《提示詞 APP》',
+        subtitle: '.html 互動工具',
+        icon: 'fa-wand-magic-sparkles',
+        accent: 'from-cyan-500 to-sky-600',
+        summary: '自製結構化提示詞產生器，協助土木工程人員快速組裝高品質 AI 指令，提升文件撰寫與品管分析效率。',
+        modalHtml: `
+          <div class="space-y-4">
+            <p class="text-sm sm:text-base">
+              針對日常工務與學術研究需求，使用 HTML/CSS/JS 打造的<strong>結構化提示詞產生器（Prompt App）</strong>。只需選擇角色、任務、背景與輸出格式，即可一鍵複製最佳化提示詞。
+            </p>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+              <div class="bg-slate-50 p-3 rounded-xl border border-slate-200">
+                <div class="font-bold text-slateDark mb-1"><i class="fa-solid fa-bolt text-engBlue mr-1"></i>快速組裝</div>
+                模組化選單設計，免重複手動輸入長篇框架。
+              </div>
+              <div class="bg-slate-50 p-3 rounded-xl border border-slate-200">
+                <div class="font-bold text-slateDark mb-1"><i class="fa-solid fa-hard-hat text-engBlue mr-1"></i>土木專用</div>
+                內建混凝土品管審查、會議紀錄與書審草稿範本。
+              </div>
+              <div class="bg-slate-50 p-3 rounded-xl border border-slate-200">
+                <div class="font-bold text-slateDark mb-1"><i class="fa-solid fa-copy text-engBlue mr-1"></i>一鍵複製</div>
+                支援單檔離線開啟，瀏覽器直接運作無須後端。
+              </div>
+            </div>
+            <div class="rounded-xl overflow-hidden border border-slate-200 bg-slate-100">
+              <img
+                src="images/unit2-prompt-app.jpg"
+                alt="單元 2 提示詞 APP 畫面預覽"
+                onerror="this.src='https://placehold.co/800x450/F1F5F9/0284C7?text=Unit+2:+Prompt+Generator+App+(./unit2/index.html)'"
+                class="w-full h-auto object-cover"
+              />
+            </div>
+          </div>
+        `,
+        actionBtn: {
+          label: '開啟互動網頁',
+          url: './unit2/index.html',
+          icon: 'fa-arrow-up-right-from-square',
+        },
+      },
+      {
+        id: 3,
+        unitLabel: '單元 3',
+        title: '自製 GEM / GPT',
+        subtitle: 'AI 應用分享',
+        icon: 'fa-robot',
+        accent: 'from-blue-500 to-indigo-600',
+        summary: '打造專屬「營建品管文件輔助專家」GEM / GPT，協助審查混凝土配比設計文件與整理施工品質查驗重點。',
+        modalHtml: `
+          <div class="space-y-4">
+            <div class="bg-slate-50 border border-slate-200 rounded-xl p-4">
+              <h4 class="font-bold text-slateDark text-base mb-1">工具名稱：營建混凝土品管審查助理 GEM</h4>
+              <p class="text-sm text-slate-600">
+                依據台灣營建規範與現場品管經驗設定專屬系統指令（System Prompt），可協助快速核對混凝土配比設計表、抗壓強度趨勢異常原因推估，以及產生標準化品管缺失改善回覆草稿。
+              </p>
+            </div>
+            <div>
+              <h4 class="text-sm font-bold text-slateDark mb-2 flex items-center gap-2">
+                <i class="fa-regular fa-images text-engBlue"></i>實際產出畫面展示區
+              </h4>
+              <div class="rounded-xl overflow-hidden border border-slate-200 bg-slate-100">
+                <img
+                  src="images/unit3-gem-demo.jpg"
+                  alt="單元 3 自製 GEM/GPT 產出展示"
+                  onerror="this.src='https://placehold.co/800x450/E0F2FE/0369A1?text=Unit+3:+Custom+GEM+/+GPT+Output+Demo'"
+                  class="w-full h-auto object-cover"
+                />
+              </div>
+            </div>
+          </div>
+        `,
+        actionBtn: {
+          label: '開啟公開分享網址',
+          url: 'https://gemini.google.com/',
+          icon: 'fa-share-nodes',
+        },
+      },
+      {
+        id: 4,
+        unitLabel: '單元 4',
+        title: '個人《影音剪輯》',
+        subtitle: '影音圖文轉換',
+        icon: 'fa-film',
+        accent: 'from-sky-600 to-cyan-600',
+        summary: '將書面自我介紹轉化為《曾啟榮的自我介紹》短影音，並透過 YouTube iframe 直接內嵌播放與圖文排版。',
+        modalHtml: `
+          <div class="space-y-4">
+            <div class="bg-sky-50 border border-sky-200 rounded-xl p-4 text-sm text-slate-700">
+              <h4 class="font-bold text-slateDark mb-1">《曾啟榮的自我介紹》圖文摘要</h4>
+              <p>
+                影片從屏東東港成長背景、軍官榮退的領導歷練談起，分享目前於榮工實業擔任日班品管工程師、夜間於高科大土木系進修的斜槓日常，並展現導入 AI 工具優化營建管理流程的熱情與展望。
+              </p>
+            </div>
+            <!-- YouTube 嵌入區塊 (16:9 響應式) -->
+            <div>
+              <h4 class="text-sm font-bold text-slateDark mb-2 flex items-center gap-2">
+                <i class="fa-brands fa-youtube text-red-600"></i>影片線上播放（YouTube 嵌入）
+              </h4>
+              <div class="relative w-full aspect-video rounded-xl overflow-hidden bg-slate-900 shadow-md border border-slate-200">
+                <iframe
+                  class="absolute inset-0 w-full h-full"
+                  src="https://www.youtube.com/embed/dQw4w9WgXcQ"
+                  title="曾啟榮的自我介紹影片（請替換為您的 YouTube 影片 ID）"
+                  frameborder="0"
+                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                  allowfullscreen
+                ></iframe>
+              </div>
+              <p class="text-xs text-slate-500 mt-2">
+                <i class="fa-solid fa-lightbulb text-amber-500 mr-1"></i>替換教學：請將程式碼中 <code class="bg-slate-100 px-1.5 py-0.5 rounded font-mono text-engBlue">iframe src</code> 後方的影片 ID 替換為你上傳至 YouTube（設為「公開」或「不公開」）的真實連結。
+              </p>
+            </div>
+          </div>
+        `,
+        actionBtn: {
+          label: '前往 YouTube 觀看',
+          url: 'https://www.youtube.com/',
+          icon: 'fa-brands fa-youtube',
+        },
+      },
+      {
+        id: 5,
+        unitLabel: '單元 5',
+        title: '《土木工程監工日誌 App》',
+        subtitle: 'App 實作展示',
+        icon: 'fa-clipboard-list',
+        accent: 'from-slate-600 to-sky-700',
+        summary: '運用 Vibe Coding 與 AI 開發工具實作監工日誌電子化網頁應用，支援快速填寫、天氣紀錄與報表輸出。',
+        modalHtml: `
+          <div class="space-y-4">
+            <p class="text-sm sm:text-base">
+              解決傳統工地紙本監工日誌填寫繁瑣、字跡難以彙整的痛點。本應用提供直覺的手機與電腦跨裝置操作介面，可即時紀錄每日出工人力、機具數量、重要施工項目與混凝土澆置數量。
+            </p>
+            <div class="flex flex-wrap gap-2 text-xs">
+              <span class="px-2.5 py-1 rounded-full bg-sky-100 text-sky-800 font-medium">日誌電子化</span>
+              <span class="px-2.5 py-1 rounded-full bg-sky-100 text-sky-800 font-medium">報表一鍵輸出</span>
+              <span class="px-2.5 py-1 rounded-full bg-sky-100 text-sky-800 font-medium">網頁公開免登入</span>
+            </div>
+            <div class="rounded-xl overflow-hidden border border-slate-200 bg-slate-100">
+              <img
+                src="images/unit5-log-app.jpg"
+                alt="單元 5 土木工程監工日誌 App 畫面截圖"
+                onerror="this.src='https://placehold.co/800x450/F1F5F9/1E293B?text=Unit+5:+Site+Supervision+Log+App+Screenshot'"
+                class="w-full h-auto object-cover"
+              />
+            </div>
+          </div>
+        `,
+        actionBtn: {
+          label: '開啟 App（免登入）',
+          url: './unit5/index.html',
+          icon: 'fa-mobile-screen-button',
+        },
+      },
+      {
+        id: 6,
+        unitLabel: '單元 6',
+        title: 'GIS 建築物維護通報系統',
+        subtitle: '地理資訊系統',
+        icon: 'fa-map-location-dot',
+        accent: 'from-teal-500 to-sky-600',
+        summary: '結合地圖座標定位與 Google 試算表後端（GAS），實現建築物裂縫與維護缺失即時通報與自動建檔。',
+        modalHtml: `
+          <div class="space-y-4">
+            <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 text-sm space-y-2">
+              <h4 class="font-bold text-slateDark"><i class="fa-solid fa-diagram-project text-engBlue mr-1.5"></i>系統架構說明</h4>
+              <p>
+                前端透過瀏覽器取得巡檢人員所在之 GPS 經緯度座標與缺失類型；後端串接 <strong>Google Apps Script (GAS)</strong> 部署為公開網頁應用程式，自動將通報資料即時寫入雲端 Google 試算表進行後續追蹤。
+              </p>
+            </div>
+            <div>
+              <h4 class="text-sm font-bold text-slateDark mb-2 flex items-center gap-2">
+                <i class="fa-solid fa-table text-emerald-600"></i>試算表成功寫入資料截圖
+              </h4>
+              <div class="rounded-xl overflow-hidden border border-slate-200 bg-slate-100">
+                <img
+                  src="images/unit6-gis-sheet.jpg"
+                  alt="單元 6 GIS 建築物維護通報系統試算表寫入截圖"
+                  onerror="this.src='https://placehold.co/800x450/ECFDF5/047857?text=Unit+6:+GIS+Report+%26+Google+Sheets+Success'"
+                  class="w-full h-auto object-cover"
+                />
+              </div>
+            </div>
+          </div>
+        `,
+        actionBtn: {
+          label: '開啟 GAS 公開網頁',
+          url: 'https://script.google.com/',
+          icon: 'fa-location-crosshairs',
+        },
+      },
+      {
+        id: 7,
+        unitLabel: '單元 7',
+        title: '《土木工地管理系統》',
+        subtitle: '系統架構與部署',
+        icon: 'fa-database',
+        accent: 'from-indigo-500 to-sky-600',
+        summary: '整合工地材料、協力廠商與機具設備的綜合管理系統，具備清晰的資料關聯架構與雲端部署網址。',
+        modalHtml: `
+          <div class="space-y-4">
+            <p class="text-sm sm:text-base">
+              針對多工地同步施工（如混凝土供應與試體收送管理）的資訊整合需求，設計<strong>材料、廠商與設備管理資料庫系統</strong>，減少紙本分散查詢與重複登打的人為誤差。
+            </p>
+            <div>
+              <h4 class="text-sm font-bold text-slateDark mb-2 flex items-center gap-2">
+                <i class="fa-solid fa-sitemap text-engBlue"></i>資料庫關聯圖截圖區
+              </h4>
+              <div class="rounded-xl overflow-hidden border border-slate-200 bg-slate-100">
+                <img
+                  src="images/unit7-erd.jpg"
+                  alt="單元 7 土木工地管理系統資料庫關聯圖"
+                  onerror="this.src='https://placehold.co/800x450/EEF2FF/3730A3?text=Unit+7:+Civil+Site+Management+ERD+Diagram'"
+                  class="w-full h-auto object-cover"
+                />
+              </div>
+            </div>
+          </div>
+        `,
+        actionBtn: {
+          label: '開啟部署網站',
+          url: './unit7/index.html',
+          icon: 'fa-server',
+        },
+      },
+      {
+        id: 8,
+        unitLabel: '單元 8',
+        title: '《自主檢查表》Bot',
+        subtitle: '線上互動工具',
+        icon: 'fa-list-check',
+        accent: 'from-sky-500 to-teal-600',
+        summary: '離線版工地安全衛生自主檢查表，支援 LocalStorage 本機自動儲存與 CSV 報表匯出，適合工地無網路環境巡檢。',
+        modalHtml: `
+          <div class="space-y-4">
+            <p class="text-sm sm:text-base">
+              為因應地下室或偏遠工地訊號不穩的情境，特別開發支援 <strong>LocalStorage 本機儲存</strong> 的離線版安全衛生自主檢查表，勾選結果可即時暫存，並一鍵匯出為標準 <strong>CSV 檔</strong> 供後續歸檔。
+            </p>
+            <div>
+              <h4 class="text-sm font-bold text-slateDark mb-2 flex items-center gap-2">
+                <i class="fa-solid fa-clipboard-check text-engBlue"></i>設定與現場巡檢截圖區
+              </h4>
+              <div class="rounded-xl overflow-hidden border border-slate-200 bg-slate-100">
+                <img
+                  src="images/unit8-checklist.jpg"
+                  alt="單元 8 自主檢查表巡檢截圖"
+                  onerror="this.src='https://placehold.co/800x450/F0F9FF/0284C7?text=Unit+8:+Offline+Safety+Checklist+Bot+(LocalStorage+%2B+CSV)'"
+                  class="w-full h-auto object-cover"
+                />
+              </div>
+            </div>
+          </div>
+        `,
+        actionBtn: {
+          label: '線上直接操作',
+          url: './unit8/index.html',
+          icon: 'fa-play',
+        },
+      },
+      {
+        id: 9,
+        unitLabel: '單元 9',
+        title: '技能包及 GitHub Skills',
+        subtitle: '成果彙整',
+        icon: 'fa-shield-halved',
+        accent: 'from-slate-700 to-blue-700',
+        summary: '完成 SKILL.md 資安掃毒檢核與工具呼叫驗證，並整合開發「營建進度甘特圖與里程碑視覺化工具」。',
+        modalHtml: `
+          <div class="space-y-4">
+            <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-4 text-sm text-emerald-900">
+              <strong class="block mb-1"><i class="fa-solid fa-virus-slash mr-1.5"></i>資安掃毒與 SKILL.md 呼叫檢核</strong>
+              匯入外部技能包前皆經過資安掃描與權限審查，確認無惡意指令與敏感金鑰外洩風險，並於開發環境中成功呼叫應用。
+            </div>
+            <div>
+              <h4 class="text-sm font-bold text-slateDark mb-2 flex items-center gap-2">
+                <i class="fa-solid fa-chart-gantt text-engBlue"></i>掃毒檢核與甘特圖 App 截圖
+              </h4>
+              <div class="rounded-xl overflow-hidden border border-slate-200 bg-slate-100">
+                <img
+                  src="images/unit9-skills-gantt.jpg"
+                  alt="單元 9 SKILL.md 掃毒與甘特圖截圖"
+                  onerror="this.src='https://placehold.co/800x450/F1F5F9/0F172A?text=Unit+9:+GitHub+Skills+Audit+%26+Gantt+Chart+App'"
+                  class="w-full h-auto object-cover"
+                />
+              </div>
+            </div>
+          </div>
+        `,
+        actionBtn: {
+          label: '開啟進度甘特圖 App（GitHub Pages）',
+          url: 'https://pages.github.com/',
+          icon: 'fa-brands fa-github',
+        },
+      },
+    ];
+
+    // 渲染 3x3 九宮格卡片
+    function renderGrid() {
+      const container = document.getElementById('grid-container');
+      container.innerHTML = portfolioUnits
+        .map(
+          (unit) => `
+        <article
+          onclick="openModal(${unit.id})"
+          class="grid-card group bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden flex flex-col cursor-pointer relative"
+        >
+          <!-- 卡片頂部漸層飾條 -->
+          <div class="h-1.5 w-full bg-gradient-to-r ${unit.accent}"></div>
+
+          <div class="p-6 flex-1 flex flex-col">
+            <!-- 單元標籤與圖示 -->
+            <div class="flex items-start justify-between mb-4">
+              <span class="inline-flex items-center px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 text-xs font-bold tracking-wide group-hover:bg-sky-50 group-hover:text-engBlue transition">
+                ${unit.unitLabel}
+              </span>
+              <div class="w-11 h-11 rounded-xl bg-gradient-to-br ${unit.accent} text-white flex items-center justify-center shadow-md group-hover:scale-110 transition-transform">
+                <i class="fa-solid ${unit.icon} text-lg"></i>
+              </div>
+            </div>
+
+            <!-- 外層大字單元名稱與小字作業名稱 -->
+            <h3 class="text-xl font-bold text-slateDark group-hover:text-engBlue transition leading-snug">
+              ${unit.title}
+            </h3>
+            <p class="text-xs font-semibold text-engBlue mt-1 uppercase tracking-wide">
+              ${unit.subtitle}
+            </p>
+
+            <!-- 簡短摘要 -->
+            <p class="text-sm text-slate-600 mt-3 leading-relaxed flex-1">
+              ${unit.summary}
+            </p>
+
+            <!-- 卡片底部點擊提示 -->
+            <div class="mt-5 pt-4 border-t border-slate-100 flex items-center justify-between text-xs font-semibold text-slate-500 group-hover:text-engBlue transition">
+              <span>檢視完整圖文與連結</span>
+              <span class="inline-flex items-center gap-1 group-hover:translate-x-1 transition-transform">
+                開啟預覽 <i class="fa-solid fa-chevron-right text-[10px]"></i>
+              </span>
+            </div>
+          </div>
+        </article>
+      `
+        )
+        .join('');
+    }
+
+    // 開啟指定單元的 Modal 燈箱
+    function openModal(unitId) {
+      const unit = portfolioUnits.find((u) => u.id === unitId);
+      if (!unit) return;
+
+      document.getElementById('modal-badge').textContent = unit.unitLabel;
+      document.getElementById('modal-title').textContent = unit.title;
+      document.getElementById('modal-subtitle').textContent = unit.subtitle;
+      document.getElementById('modal-body').innerHTML = unit.modalHtml;
+
+      const actionsContainer = document.getElementById('modal-actions');
+      let actionsHtml = `
+        <button
+          onclick="closeModal()"
+          class="px-4 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-100 text-slate-700 text-sm font-medium transition cursor-pointer"
+        >
+          關閉視窗
+        </button>
+      `;
+
+      if (unit.actionBtn) {
+        const iconClass = unit.actionBtn.icon.startsWith('fa-brands')
+          ? unit.actionBtn.icon
+          : `fa-solid ${unit.actionBtn.icon}`;
+        actionsHtml += `
+          <a
+            href="${unit.actionBtn.url}"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-engBlue hover:bg-engBlueDark text-white text-sm font-semibold shadow-sm transition active:scale-95"
+          >
+            <i class="${iconClass}"></i>
+            <span>${unit.actionBtn.label}</span>
+          </a>
+        `;
+      }
+
+      actionsContainer.innerHTML = actionsHtml;
+
+      const modal = document.getElementById('unit-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      document.body.style.overflow = 'hidden';
+    }
+
+    // 關閉 Modal 燈箱
+    function closeModal() {
+      const modal = document.getElementById('unit-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      document.body.style.overflow = '';
+    }
+
+    // 點擊 Modal 背景遮罩時關閉
+    function handleBackdropClick(event) {
+      if (event.target.id === 'unit-modal') {
+        closeModal();
+      }
+    }
+
+    // 監聽 ESC 鍵關閉 Modal
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape') {
+        closeModal();
+      }
+    });
+
+    // 頁面載入後立即渲染九宮格
+    window.addEventListener('DOMContentLoaded', renderGrid);
+  </script>
+</body>
+</html>
