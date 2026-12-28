@@ -1,1 +1,208 @@
 
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>工地日常安全衛生自主檢查表（離線保密版）</title>
+  <style>
+    * { box-sizing: border-box; font-family: "Microsoft JhengHei", "微軟正黑體", sans-serif; }
+    body { background-color: #f0f2f5; color: #222; margin: 0; padding: 20px; }
+    .container { max-width: 960px; margin: 0 auto; background: #fff; padding: 25px; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); border-top: 6px solid #d97706; }
+    h1 { text-align: center; color: #1e293b; margin-top: 0; font-size: 24px; }
+    .badge { display: block; text-align: center; background: #dcfce7; color: #166534; padding: 6px; border-radius: 4px; font-weight: bold; font-size: 14px; margin-bottom: 20px; }
+    .info-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 15px; margin-bottom: 20px; background: #f8fafc; padding: 15px; border-radius: 6px; border: 1px solid #e2e8f0; }
+    .form-group label { display: block; font-weight: bold; margin-bottom: 6px; color: #334155; }
+    .form-group input[type="text"], .form-group input[type="date"] { width: 100%; padding: 8px 10px; border: 1px solid #cbd5e1; border-radius: 4px; font-size: 15px; }
+    table { width: 100%; border-collapse: collapse; margin-bottom: 20px; }
+    th, td { border: 1px solid #cbd5e1; padding: 10px; text-align: left; }
+    th { background-color: #1e293b; color: #fff; }
+    .radio-group label { margin-right: 12px; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; }
+    .remark-input { width: 100%; padding: 6px 8px; border: 1px solid #cbd5e1; border-radius: 4px; }
+    .btn-bar { display: flex; gap: 12px; justify-content: center; margin-bottom: 30px; }
+    button { padding: 10px 20px; font-size: 16px; font-weight: bold; border: none; border-radius: 5px; cursor: pointer; }
+    .btn-save { background-color: #2563eb; color: #fff; }
+    .btn-save:hover { background-color: #1d4ed8; }
+    .btn-export { background-color: #059669; color: #fff; }
+    .btn-export:hover { background-color: #047857; }
+    .btn-del { background-color: #dc2626; color: #fff; padding: 5px 10px; font-size: 13px; }
+    h2 { border-bottom: 2px solid #e2e8f0; padding-bottom: 8px; color: #1e293b; font-size: 19px; }
+    .status-ok { color: #16a34a; font-weight: bold; }
+    .status-ng { color: #dc2626; font-weight: bold; }
+    .status-fix { color: #d97706; font-weight: bold; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>工地日常安全衛生自主檢查表（離線保密網頁版）</h1>
+    <div class="badge">🔒 100% 本機離線運作模式（資料僅儲存於本機瀏覽器，絕不外洩至雲端）</div>
+
+    <div class="info-grid">
+      <div class="form-group">
+        <label for="checkDate">檢查日期</label>
+        <input type="date" id="checkDate" required>
+      </div>
+      <div class="form-group">
+        <label for="siteName">工地名稱</label>
+        <input type="text" id="siteName" placeholder="請輸入工程／工地名稱">
+      </div>
+      <div class="form-group">
+        <label for="inspector">巡檢人員姓名</label>
+        <input type="text" id="inspector" placeholder="請輸入巡檢人員姓名">
+      </div>
+    </div>
+
+    <table>
+      <thead>
+        <tr>
+          <th style="width: 6%;">項次</th>
+          <th style="width: 30%;">安衛檢核項目</th>
+          <th style="width: 34%;">檢查結果</th>
+          <th style="width: 30%;">現場狀況／改善備註</th>
+        </tr>
+      </thead>
+      <tbody id="checkItemsBody"></tbody>
+    </table>
+
+    <div class="btn-bar">
+      <button type="button" class="btn-save" onclick="saveRecord()">💾 儲存巡檢紀錄</button>
+      <button type="button" class="btn-export" onclick="exportCSV()">📊 匯出 CSV 報表 (Excel)</button>
+    </div>
+
+    <h2>📋 已儲存巡檢紀錄列表（共 <span id="recordCount">0</span> 筆）</h2>
+    <div style="overflow-x: auto;">
+      <table>
+        <thead>
+          <tr>
+            <th>檢查日期</th>
+            <th>工地名稱</th>
+            <th>巡檢人員</th>
+            <th>各項檢核結果明細</th>
+            <th style="width: 80px;">操作</th>
+          </tr>
+        </thead>
+        <tbody id="recordsTableBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <script>
+    const CHECK_ITEMS = [
+      "安全帽與反光背心佩戴",
+      "施工架護欄完整性",
+      "臨時用電漏電斷路器",
+      "開挖區擋土支撐檢查",
+      "滅火器配置檢點"
+    ];
+    const STORAGE_KEY = "site_safety_records_v1";
+
+    document.getElementById("checkDate").valueAsDate = new Date();
+    const checkItemsBody = document.getElementById("checkItemsBody");
+    CHECK_ITEMS.forEach((item, idx) => {
+      const tr = document.createElement("tr");
+      tr.innerHTML = `
+        <td style="text-align:center;">${idx + 1}</td>
+        <td><strong>${item}</strong></td>
+        <td class="radio-group">
+          <label><input type="radio" name="item_${idx}" value="合格" checked> 合格</label>
+          <label><input type="radio" name="item_${idx}" value="不合格"> 不合格</label>
+          <label><input type="radio" name="item_${idx}" value="待改善"> 待改善</label>
+        </td>
+        <td><input type="text" class="remark-input" id="remark_${idx}" placeholder="選填備註說明"></td>
+      `;
+      checkItemsBody.appendChild(tr);
+    });
+
+    function getRecords() {
+      return JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+    }
+
+    function saveRecord() {
+      const date = document.getElementById("checkDate").value;
+      const site = document.getElementById("siteName").value.trim();
+      const inspector = document.getElementById("inspector").value.trim();
+
+      if (!date || !site || !inspector) {
+        alert("請完整填寫「檢查日期」、「工地名稱」與「巡檢人員姓名」！");
+        return;
+      }
+
+      const results = CHECK_ITEMS.map((item, idx) => {
+        const status = document.querySelector(`input[name="item_${idx}"]:checked`).value;
+        const remark = document.getElementById(`remark_${idx}`).value.trim();
+        return { item, status, remark };
+      });
+
+      const records = getRecords();
+      records.push({ id: Date.now(), date, site, inspector, results });
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
+
+      CHECK_ITEMS.forEach((_, idx) => { document.getElementById(`remark_${idx}`).value = ""; });
+      renderRecords();
+      alert("巡檢紀錄已成功儲存至本機瀏覽器！");
+    }
+
+    function deleteRecord(id) {
+      if (!confirm("確定要刪除此筆巡檢紀錄嗎？")) return;
+      const records = getRecords().filter(r => r.id !== id);
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
+      renderRecords();
+    }
+
+    function renderRecords() {
+      const records = getRecords();
+      document.getElementById("recordCount").textContent = records.length;
+      const tbody = document.getElementById("recordsTableBody");
+      tbody.innerHTML = "";
+
+      if (records.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; color:#64748b;">尚無巡檢紀錄，請填寫上方表單後點擊儲存。</td></tr>`;
+        return;
+      }
+
+      records.forEach(rec => {
+        const detailHtml = rec.results.map(r => {
+          const cls = r.status === "合格" ? "status-ok" : (r.status === "不合格" ? "status-ng" : "status-fix");
+          const remarkTxt = r.remark ? `（備註：${r.remark}）` : "";
+          return `<div>• ${r.item}：<span class="${cls}">${r.status}</span>${remarkTxt}</div>`;
+        }).join("");
+
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td>${rec.date}</td>
+          <td>${rec.site}</td>
+          <td>${rec.inspector}</td>
+          <td style="font-size:14px; line-height:1.5;">${detailHtml}</td>
+          <td style="text-align:center;"><button class="btn-del" onclick="deleteRecord(${rec.id})">刪除</button></td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function exportCSV() {
+      const records = getRecords();
+      if (records.length === 0) {
+        alert("目前沒有任何巡檢紀錄可匯出！");
+        return;
+      }
+
+      const headers = ["檢查日期", "工地名稱", "巡檢人員", ...CHECK_ITEMS.map(item => `${item}(結果/備註)`)];
+      const rows = records.map(rec => {
+        const itemCols = rec.results.map(r => r.remark ? `${r.status}(${r.remark})` : r.status);
+        return [rec.date, rec.site, rec.inspector, ...itemCols].map(val => `"${String(val).replace(/"/g, '""')}"`).join(",");
+      });
+
+      const csvContent = "\uFEFF" + [headers.join(","), ...rows].join("\r\n");
+      const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `工地安衛自主檢查表_${new Date().toISOString().slice(0,10)}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    renderRecords();
+  </script>
+</body>
+</html>
